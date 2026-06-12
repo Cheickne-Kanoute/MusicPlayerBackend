@@ -18,13 +18,18 @@ public class Chanson {
     @Column(nullable = false)
     private String titre;
 
-    private int duree;        // Durée en secondes (ex: 213 = 3min33)
+    private int duree;        // Durée en secondes (optionnel)
 
-    private int numeroOrdre;  // Position dans l'album (piste 1, 2, 3...)
+    private int numeroOrdre;  // Position dans l'album (optionnel)
 
-    // Une chanson appartient à UN seul album
+    // Relation directe avec l'artiste (obligatoire)
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "album_id", nullable = false)
+    @JoinColumn(name = "artiste_id", nullable = false)
+    private Artiste artiste;
+
+    // Une chanson appartient à un album (optionnel)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "album_id")
     private Album album;
 
     private String fichierMp3;  // Chemin du fichier MP3 sur le disque

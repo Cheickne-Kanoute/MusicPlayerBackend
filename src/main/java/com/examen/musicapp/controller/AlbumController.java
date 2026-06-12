@@ -33,6 +33,7 @@ public class AlbumController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Récupérer un album par ID")
+
     public ResponseEntity<AlbumResponse> getById(@PathVariable Long id) {
         return ResponseEntity.ok(service.getById(id));
     }

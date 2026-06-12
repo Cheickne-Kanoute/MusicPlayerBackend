@@ -59,6 +59,10 @@ public class PlaylistServiceImpl implements PlaylistService {
         Playlist playlist = getPlaylist(playlistId);
         Chanson chanson = getChanson(chansonId);
 
+        if (chanson.getFichierMp3() == null || chanson.getFichierMp3().isBlank()) {
+            throw new com.examen.musicapp.exception.BadRequestException("La chanson '" + chanson.getTitre() + "' n'a pas de fichier MP3. Upload d'abord le fichier.");
+        }
+
         boolean exists = playlist.getChansons().stream()
                 .anyMatch(existing -> existing.getId().equals(chansonId));
         if (!exists) {

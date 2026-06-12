@@ -10,14 +10,19 @@ import java.util.List;
 public interface ChansonMapper {
 
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "artiste", ignore = true)
     @Mapping(target = "album", ignore = true)
     @Mapping(target = "fichierMp3", ignore = true)
     @Mapping(target = "nombreEcoutes", ignore = true)
+    @Mapping(target = "duree", ignore = true)
+    @Mapping(target = "numeroOrdre", ignore = true)
     Chanson toEntity(ChansonRequest request);
 
-    @Mapping(target = "titreAlbum", expression = "java(chanson.getAlbum().getTitre())")
-    @Mapping(target = "nomArtiste", expression = "java(chanson.getAlbum().getArtiste().getNom())")
-    @Mapping(target = "hasMp3", expression = "java(chanson.getFichierMp3() != null)")
+    @Mapping(target = "albumId",    expression = "java(chanson.getAlbum() != null ? chanson.getAlbum().getId() : null)")
+    @Mapping(target = "titreAlbum", expression = "java(chanson.getAlbum() != null ? chanson.getAlbum().getTitre() : null)")
+    @Mapping(target = "artisteId",  expression = "java(chanson.getArtiste() != null ? chanson.getArtiste().getId() : null)")
+    @Mapping(target = "nomArtiste", expression = "java(chanson.getArtiste() != null ? chanson.getArtiste().getNom() : null)")
+    @Mapping(target = "hasMp3",     expression = "java(chanson.getFichierMp3() != null && !chanson.getFichierMp3().isEmpty())")
     ChansonResponse toResponse(Chanson chanson);
 
     List<ChansonResponse> toResponseList(List<Chanson> chansons);

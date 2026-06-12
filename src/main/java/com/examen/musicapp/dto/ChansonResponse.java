@@ -12,8 +12,10 @@ public class ChansonResponse {
     private String titre;
     private int duree;
     private int numeroOrdre;
-    private String titreAlbum;   // juste le titre de l'album
-    private String nomArtiste;   // pratique pour le front
+    private Long albumId;        // ID de l'album (peut être null)
+    private String titreAlbum;   // Titre de l'album (peut être null)
+    private Long artisteId;      // ID de l'artiste direct
+    private String nomArtiste;   // Nom de l'artiste
     private String fichierMp3;
     private boolean hasMp3;
     private int nombreEcoutes;

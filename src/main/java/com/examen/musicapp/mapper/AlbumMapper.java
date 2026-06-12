@@ -19,6 +19,7 @@ public interface AlbumMapper {
     @Mapping(target = "genreId", expression = "java(album.getGenre() == null ? null : album.getGenre().getId())")
     @Mapping(target = "nomGenre", expression = "java(album.getGenre() == null ? null : album.getGenre().getNom())")
     @Mapping(target = "nomArtiste", expression = "java(album.getArtiste() == null ? null : album.getArtiste().getNom())")
+    @Mapping(target = "artisteId", expression = "java(album.getArtiste() == null ? null : album.getArtiste().getId())")
     @Mapping(target = "nombreChansons", expression = "java(getNombreChansons(album))")
     @Mapping(target = "titresChansons", expression = "java(getTitresChansons(album))")
     AlbumResponse toResponse(Album album);

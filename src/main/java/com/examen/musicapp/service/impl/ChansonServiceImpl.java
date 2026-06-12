@@ -3,10 +3,12 @@ package com.examen.musicapp.service.impl;
 import com.examen.musicapp.dto.ChansonRequest;
 import com.examen.musicapp.dto.ChansonResponse;
 import com.examen.musicapp.entity.Album;
+import com.examen.musicapp.entity.Artiste;
 import com.examen.musicapp.entity.Chanson;
 import com.examen.musicapp.exception.ResourceNotFoundException;
 import com.examen.musicapp.mapper.ChansonMapper;
 import com.examen.musicapp.repository.AlbumRepository;
+import com.examen.musicapp.repository.ArtisteRepository;
 import com.examen.musicapp.repository.ChansonRepository;
 import com.examen.musicapp.service.ChansonService;
 import com.examen.musicapp.service.FileStorageService;
@@ -27,24 +29,33 @@ public class ChansonServiceImpl implements ChansonService {
 
     private final ChansonRepository chansonRepository;
     private final AlbumRepository albumRepository;
+    private final ArtisteRepository artisteRepository;
     private final ChansonMapper mapper;
     private final FileStorageService fileStorageService;
 
     @Override
     public ChansonResponse creer(ChansonRequest request) {
-        Album album = albumRepository.findById(request.getAlbumId())
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Album", request.getAlbumId()));
+        // Artiste obligatoire
+        Artiste artiste = artisteRepository.findById(request.getArtisteId())
+                .orElseThrow(() -> new ResourceNotFoundException("Artiste", request.getArtisteId()));
+
         Chanson chanson = mapper.toEntity(request);
-        chanson.setAlbum(album);
+        chanson.setArtiste(artiste);
+
+        // Album optionnel
+        if (request.getAlbumId() != null) {
+            Album album = albumRepository.findById(request.getAlbumId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Album", request.getAlbumId()));
+            chanson.setAlbum(album);
+        }
+
         return mapper.toResponse(chansonRepository.save(chanson));
     }
 
     @Override
     public ChansonResponse getById(Long id) {
         Chanson chanson = chansonRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Chanson", id));
+                .orElseThrow(() -> new ResourceNotFoundException("Chanson", id));
         return mapper.toResponse(chanson);
     }
 
@@ -56,17 +67,26 @@ public class ChansonServiceImpl implements ChansonService {
     @Override
     public ChansonResponse modifier(Long id, ChansonRequest request) {
         Chanson chanson = chansonRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Chanson", id));
+                .orElseThrow(() -> new ResourceNotFoundException("Chanson", id));
+
         chanson.setTitre(request.getTitre());
-        chanson.setDuree(request.getDuree());
-        chanson.setNumeroOrdre(request.getNumeroOrdre());
+
+        // Artiste obligatoire lors de la modification aussi
+        if (request.getArtisteId() != null) {
+            Artiste artiste = artisteRepository.findById(request.getArtisteId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Artiste", request.getArtisteId()));
+            chanson.setArtiste(artiste);
+        }
+
+        // Album optionnel — null = retirer l'album
         if (request.getAlbumId() != null) {
             Album album = albumRepository.findById(request.getAlbumId())
-                    .orElseThrow(() ->
-                            new ResourceNotFoundException("Album", request.getAlbumId()));
+                    .orElseThrow(() -> new ResourceNotFoundException("Album", request.getAlbumId()));
             chanson.setAlbum(album);
+        } else {
+            chanson.setAlbum(null);
         }
+
         return mapper.toResponse(chansonRepository.save(chanson));
     }
 
@@ -87,8 +107,7 @@ public class ChansonServiceImpl implements ChansonService {
     @Transactional
     public ChansonResponse uploadMp3(Long id, MultipartFile file) {
         Chanson chanson = chansonRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Chanson", id));
+                .orElseThrow(() -> new ResourceNotFoundException("Chanson", id));
         String fileName = fileStorageService.storeFile(file, id);
         chanson.setFichierMp3(fileName);
         return mapper.toResponse(chansonRepository.save(chanson));
@@ -98,11 +117,10 @@ public class ChansonServiceImpl implements ChansonService {
     @Transactional
     public Resource getAudioFile(Long id) {
         Chanson chanson = chansonRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Chanson", id));
+                .orElseThrow(() -> new ResourceNotFoundException("Chanson", id));
 
         if (chanson.getFichierMp3() == null || chanson.getFichierMp3().isEmpty()) {
-            throw new ResourceNotFoundException("FichierAudio", id); // ← corrigé
+            throw new ResourceNotFoundException("FichierAudio", id);
         }
 
         chansonRepository.incrementerEcoutes(id);
@@ -115,10 +133,10 @@ public class ChansonServiceImpl implements ChansonService {
                 return resource;
             }
 
-            throw new ResourceNotFoundException("FichierAudio", id); // ← corrigé
+            throw new ResourceNotFoundException("FichierAudio", id);
 
         } catch (MalformedURLException ex) {
-            throw new ResourceNotFoundException("FichierAudio", id); // ← corrigé
+            throw new ResourceNotFoundException("FichierAudio", id);
         }
     }
 

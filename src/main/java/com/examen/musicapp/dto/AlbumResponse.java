@@ -15,6 +15,7 @@ public class AlbumResponse {
     private Long genreId;
     private String nomGenre;
     private String nomArtiste;      // juste le nom, pas tout l'objet Artiste
+    private Long artisteId;         // ID de l'artiste
     private int nombreChansons;     // info utile pour le front
     private List<String> titresChansons;
 }
